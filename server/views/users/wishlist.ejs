@@ -1,0 +1,37 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="container mt-4">
+    <h2 class="fw-bold mb-4"><i class="fa-solid fa-heart text-danger me-2"></i>My Wishlist</h2>
+    
+    <% if (wishlist && wishlist.length > 0) { %>
+        <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1">
+            <% wishlist.forEach(listing => { %>
+                <div class="col mb-4">
+                    <a href="/listings/<%= listing._id %>" class="listing-link text-decoration-none text-dark">
+                        <div class="card h-100 listing-card shadow-sm border rounded-4 overflow-hidden">
+                            <img src="<%= listing.image && listing.image.url ? listing.image.url : '' %>" class="card-img-top" alt="listing_image" style="height: 15rem; object-fit: cover;">
+                            <div class="card-body">
+                                <h5 class="card-title fw-bold text-truncate"><%= listing.title %></h5>
+                                <p class="card-text text-muted mb-1"><i class="fa-solid fa-location-dot"></i> <%= listing.location %>, <%= listing.country %></p>
+                                <div class="d-flex justify-content-between align-items-center mt-3">
+                                    <span class="fw-bold text-danger">&#8377; <%= listing.price.toLocaleString("en-IN") %> / night</span>
+                                    <form action="/listings/<%= listing._id %>/wishlist" method="POST" style="display: inline;" onclick="event.stopPropagation();">
+                                        <button class="btn btn-link text-danger p-0 fs-5" type="submit">
+                                            <i class="fa-solid fa-heart"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            <% }) %>
+        </div>
+    <% } else { %>
+        <div class="text-center py-5 border rounded-4 bg-light">
+            <i class="fa-regular fa-heart text-muted mb-3" style="font-size: 4rem;"></i>
+            <p class="text-muted fs-5">Your wishlist is empty. Add places you like!</p>
+            <a href="/listings" class="btn btn-danger px-4 rounded-3 fw-bold">Explore Listings</a>
+        </div>
+    <% } %>
+</div>

@@ -1,0 +1,45 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="container mt-4">
+    <h2 class="fw-bold mb-4"><i class="fa-solid fa-receipt text-danger me-2"></i>My Bookings</h2>
+    
+    <% if (bookings && bookings.length > 0) { %>
+        <div class="row">
+            <% bookings.forEach(booking => { %>
+                <% if (booking.listing) { %>
+                    <div class="col-md-6 mb-4">
+                        <div class="card shadow-sm border rounded-4 overflow-hidden h-100">
+                            <div class="row g-0 h-100">
+                                <div class="col-md-5">
+                                    <img src="<%= booking.listing.image && booking.listing.image.url ? booking.listing.image.url : '' %>" class="img-fluid rounded-start h-100" alt="listing_image" style="object-fit: cover; min-height: 12rem;">
+                                </div>
+                                <div class="col-md-7">
+                                    <div class="card-body d-flex flex-column justify-content-between h-100">
+                                        <div>
+                                            <h5 class="card-title fw-bold text-truncate"><%= booking.listing.title %></h5>
+                                            <p class="card-text text-muted mb-2"><i class="fa-solid fa-location-dot"></i> <%= booking.listing.location %>, <%= booking.listing.country %></p>
+                                            <hr class="my-2">
+                                            <p class="card-text small mb-1"><b>Check-in:</b> <%= new Date(booking.startDate).toLocaleDateString("en-IN", { day: 'numeric', month: 'short', year: 'numeric' }) %></p>
+                                            <p class="card-text small mb-1"><b>Check-out:</b> <%= new Date(booking.endDate).toLocaleDateString("en-IN", { day: 'numeric', month: 'short', year: 'numeric' }) %></p>
+                                            <p class="card-text small mb-1"><b>Guests:</b> <%= booking.guests %> guest(s)</p>
+                                        </div>
+                                        <div class="mt-3 d-flex justify-content-between align-items-center">
+                                            <span class="fw-bold text-danger fs-5">&#8377; <%= booking.totalPrice.toLocaleString("en-IN") %></span>
+                                            <a href="/listings/<%= booking.listing._id %>" class="btn btn-sm btn-outline-dark rounded-3 px-3">Details</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                <% } %>
+            <% }) %>
+        </div>
+    <% } else { %>
+        <div class="text-center py-5 border rounded-4 bg-light">
+            <i class="fa-solid fa-plane-departure text-muted mb-3" style="font-size: 4rem;"></i>
+            <p class="text-muted fs-5">No bookings found. Time to plan a trip!</p>
+            <a href="/listings" class="btn btn-danger px-4 rounded-3 fw-bold">Explore Listings</a>
+        </div>
+    <% } %>
+</div>
