@@ -9,11 +9,24 @@ const app = express();
 const http = require("http");
 const { Server } = require("socket.io");
 const server = http.createServer(app);
+const allowedOrigins = [
+    "http://localhost:5173",
+    "https://airbnb-1-gnio.onrender.com"
+];
+
+const corsOptions = {
+    origin: (origin, callback) => {
+        if (!origin || allowedOrigins.indexOf(origin) !== -1 || origin.includes("onrender.com")) {
+            callback(null, true);
+        } else {
+            callback(new Error("Not allowed by CORS"));
+        }
+    },
+    credentials: true
+};
+
 const io = new Server(server, {
-    cors: {
-        origin: "http://localhost:5173",
-        credentials: true
-    }
+    cors: corsOptions
 });
 
 const Message = require("./models/message.js");
@@ -55,10 +68,7 @@ const methodOverride = require("method-override");
 const ExpressError = require("./utilis/customerror.js");
 const cookieParser=require("cookie-parser");
 
-app.use(cors({
-    origin: "http://localhost:5173",
-    credentials: true
-}));
+app.use(cors(corsOptions));
 
 app.use(cookieParser());
 const session=require("express-session");
