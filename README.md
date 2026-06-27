@@ -1,215 +1,160 @@
-# 🌎 Wanderlust - Full-Stack Travel Listings Platform ✈️
+# 🏡 Wanderlust - Full-Stack Airbnb Clone (React SPA + Node Express API)
 
-🔗 **Live Demo**: [https://major-project-wht3.onrender.com](https://major-project-wht3.onrender.com)
+🔗 **Live Platform Demo**: [https://airbnb-1-gnio.onrender.com](https://airbnb-1-gnio.onrender.com)
 
-[![Node.js Version](https://img.shields.io/badge/node-%3E%3D22.2.0-blue.svg)](https://nodejs.org/)
-[![Express.js Version](https://img.shields.io/badge/express-v5.1.0-orange.svg)](https://expressjs.com/)
+[![React Version](https://img.shields.io/badge/react-v18.3.1-blue.svg)](https://react.dev/)
+[![Node.js Version](https://img.shields.io/badge/node-%3E%3D22.2.0-green.svg)](https://nodejs.org/)
+[![Express.js Version](https://img.shields.io/badge/express-v4.19.2-orange.svg)](https://expressjs.com/)
 [![Database](https://img.shields.io/badge/database-MongoDB-green.svg)](https://www.mongodb.com/)
-[![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg)](https://opensource.org/licenses/ISC)
+[![Realtime](https://img.shields.io/badge/websocket-Socket.io-black.svg)](https://socket.io/)
 
-**Wanderlust** is a feature-rich, full-stack MVC web application designed to browse, list, and review unique properties and homestays around the globe, offering a workflow similar to Airbnb. It integrates cloud-based image hosting, interactive map geocoding, authentication, session validation, and client-side and server-side schemas.
+**Wanderlust** is a state-of-the-art, full-stack travel listing and booking application designed to replicate the core experience of Airbnb. Built using a decoupled client-server architecture, it features a responsive React Single Page Application (SPA) styled with custom Bootstrap 5, backed by an Express REST API, a MongoDB Atlas database, Mapbox geocoding, and real-time Socket.io instant messaging between guests and hosts.
 
 ---
 
-## 🏗️ Architecture & Workflow
+## 🏗️ Architecture & Decoupled Workflow
 
-Here is a visual workflow of how Wanderlust handles requests, user authentication, media storage, maps, and database persistence:
+Wanderlust is designed as a modern decoupled system:
+1. **Frontend Client (`client/`)**: Built with Vite + React, client-side routing with `react-router-dom`, context-based state management, Axios for network calls, and Socket.io-client for real-time messaging.
+2. **Backend Server (`server/`)**: Express REST API, Mongoose ODM, Passport.js authentication, and native Socket.io server wrapping.
 
 ```mermaid
 graph TD
-    User([User / Browser]) -->|HTTP Request| Router[Express Router / App.js]
-    Router -->|Validation Middleware| JoiCheck{Joi Validation & Auth Check}
-    JoiCheck -->|Failed| ErrorPage[Error Renderer]
-    JoiCheck -->|Passed| Controller[Controller / Route Handlers]
+    User([User / Browser]) -->|React SPA| Client[Vite / React Client]
+    Client -->|Axios REST Calls| Server[Express API Server]
+    Client <-->|WebSockets / Realtime| SocketServer[Socket.io Server Wrapper]
     
-    Controller -->|Fetch/Save| Database[(MongoDB / Mongoose)]
-    Controller -->|Upload Images| Cloudinary[Cloudinary API]
-    Controller -->|Address Geocoding| Mapbox[Mapbox API]
-    Controller -->|Render HTML| Views[EJS Templates / EJS-Mate]
+    Server -->|Read/Write| DB[(MongoDB Atlas Cloud)]
+    Server -->|Upload Images| Cloudinary[Cloudinary API]
+    Server -->|Address Geocoding| Mapbox[Mapbox API]
     
-    Views -->|Response| User
+    SocketServer -->|Store Chat| DB
 ```
 
 ---
 
 ## 🚀 Key Features
 
-*   🔒 **Secure Authentication**: Signup, Login, and Logout features with session persistence and custom redirection (remembers previous path) using `passport` and `passport-local`.
+*   💬 **Real-time Live Chat**: A real-time guest-to-host chat widget built using Socket.io. Guests can message hosts directly from a listing page, and both participants can view and reply from their unified **Inbox Dashboard**.
+*   🔒 **Secure Authentication**: Complete Signup, Login, and Logout features with cookie-based session persistence, custom route redirection, and session tracking using `passport` and JWT.
 *   🏠 **Listings Management (CRUD)**:
-    *   Create listing with multi-part forms (titles, descriptions, pricing, locations, and images).
-    *   Edit/Update listing details (including uploading new images).
+    *   Create listing with multi-part forms (titles, descriptions, pricing, locations, categories, and images).
+    *   Edit/Update listing details (including uploading new images to Cloudinary).
     *   Delete listings (restricted to authorized owners).
-*   🗺️ **Interactive Geocoding**: Automatically translates text locations (e.g. "Paris, France") into precise geographic coordinates (Point GeoJSON) and displays them on maps using **Mapbox API**.
-*   ☁️ **Cloud Storage**: Seamless image file uploading using `Multer` combined with `Multer-Storage-Cloudinary` to save listing images directly on Cloudinary.
-*   💬 **Reviews & Ratings System**: Users can rate properties (1–5 stars) and write comments.
-*   🛡️ **Data Validation & Error Management**: Robust backend validation using `Joi` schemas, async safety wrapper `wrapAsync`, and uniform error handling page.
+*   🗺️ **Interactive Geocoding & Maps**: Translates text locations (e.g. "Malibu, United States") into precise geographic coordinates (Point GeoJSON) and displays them interactively on maps using **Mapbox GL JS**.
+*   ☁️ **Cloud-Based Image Hosting**: Seamless image file uploading using `Multer` combined with `Multer-Storage-Cloudinary` to save listing images directly on Cloudinary.
+*   💬 **Reviews & Ratings System**: Users can rate properties (1–5 stars) using Starability CSS and write reviews.
+*   🎨 **Premium Responsive Design**: Rebuilt entirely using standard Bootstrap 5, FontAwesome, and custom stylesheets to mirror Airbnb's design language, layout spacing, filters, and GST tax-toggle.
 
 ---
 
-## 🛣️ API Reference & Route Directory
-
-Here is the complete catalog of all API routes, request types, required middleware validations, and access controls implemented in Wanderlust:
+## 🛣️ API Reference & Endpoint Directory
 
 ### 🏠 Listings API
 
-| Method | Endpoint | Description | Middleware / Validation | Access Control |
-| :--- | :--- | :--- | :--- | :--- |
-| **GET** | `/listings` | Displays the homepage with all listing cards. | None | Public |
-| **GET** | `/listings/new` | Renders the form to add a new listing. | `isloggedin` | Registered Users |
-| **GET** | `/listings/:id` | Displays comprehensive details, reviews, owner, and map for a specific listing. | None | Public |
-| **POST** | `/listings` | Creates a new listing in the database. | `isloggedin`, `upload.single("listing[image]")`, `listingSchema` validation | Registered Users |
-| **GET** | `/listings/:id/edit` | Renders the update form containing existing listing details. | `isloggedin` | Authorized Owner |
-| **PUT** | `/listings/:id` | Updates an existing listing's information. | `isloggedin` | Authorized Owner |
-| **DELETE** | `/listings/:id` | Deletes a listing and its references from the database. | `isloggedin` | Authorized Owner |
-
-### 💬 Reviews API
-
-| Method | Endpoint | Description | Middleware / Validation | Access Control |
-| :--- | :--- | :--- | :--- | :--- |
-| **POST** | `/listings/:id/reviews` | Adds a new review comment and rating to a listing. | None | Registered Users |
-| **DELETE** | `/listings/:id/reviews/:reviewId` | Deletes a specific review and pulls it from listing arrays. | None | Registered Users / Owner |
+| Method | Endpoint | Description | Access Control |
+| :--- | :--- | :--- | :--- |
+| **GET** | `/listings` | Fetches all listings (supports filter by category & search query). | Public |
+| **GET** | `/listings/map-token` | Returns the dynamic Mapbox API token from server environment. | Public |
+| **GET** | `/listings/:id` | Fetches comprehensive details for a specific listing. | Public |
+| **POST** | `/listings` | Creates a new listing in the database. | Registered Users |
+| **PUT** | `/listings/:id` | Updates an existing listing's information. | Authorized Owner |
+| **DELETE** | `/listings/:id` | Deletes a listing and its references from the database. | Authorized Owner |
 
 ### 🔑 Authentication & User API
 
-| Method | Endpoint | Description | Middleware / Validation | Access Control |
-| :--- | :--- | :--- | :--- | :--- |
-| **GET** | `/signup` | Renders the registration/signup page. | None | Public |
-| **POST** | `/signup` | Creates a new user profile and logs them in. | Database unique check | Public |
-| **GET** | `/login` | Renders the login credential page. | None | Public |
-| **POST** | `/login` | Authenticates user login credentials. | `saveRediectUrl`, `passport.authenticate("local")` | Public |
-| **GET** | `/logout` | Terminates the user session and flashes a logout notice. | None | Registered Users |
-| **GET** | `/demouser` | Test route that registers and sends a fake user payload. | None | Development / Public |
+| Method | Endpoint | Description | Access Control |
+| :--- | :--- | :--- | :--- |
+| **POST** | `/signup` | Creates a new user profile and logs them in. | Public |
+| **POST** | `/login` | Authenticates user login credentials. | Public |
+| **GET** | `/logout` | Terminates the user session. | Registered Users |
+| **GET** | `/current-user` | Returns the active session user object. | Registered Users |
+| **GET** | `/profile` | Fetches user's personal details and their owned listings. | Registered Users |
 
----
+### 💬 Real-Time Chats & Reviews
 
-## 🗄️ Database Schemas & Models
-
-The MongoDB database relies on three main schemas defined via Mongoose ODM:
-
-### 1. Listing (`models/listning.js`)
-Stores all homestay listings with reference keys to `Review` models and owner `User` profiles:
-```javascript
-{
-  title: { type: String, required: true },
-  description: String,
-  image: {
-    url: String,      // Cloudinary URL
-    filename: String  // Cloudinary storage identifier
-  },
-  price: Number,
-  location: String,
-  country: String,
-  review: [{ type: Schema.Types.ObjectId, ref: "Review" }],
-  owner: { type: Schema.Types.ObjectId, ref: "User" },
-  geometry: {
-    type: { type: String, enum: ["Point"], required: true },
-    coordinates: { type: [Number], required: true } // [Longitude, Latitude]
-  }
-}
-```
-
-### 2. Review (`models/review.js`)
-Maintains reviews left by listing guests:
-```javascript
-{
-  comment: String,
-  rating: { type: Number, min: 1, max: 5 },
-  createdAt: { type: Date, default: Date.now }
-}
-```
-
-### 3. User (`models/user.js`)
-Uses `passport-local-mongoose` which automatically adds `username`, `hash` (password), and `salt` fields:
-```javascript
-{
-  email: { type: String, required: true }
-}
-```
+| Method | Endpoint | Description | Access Control |
+| :--- | :--- | :--- | :--- |
+| **GET** | `/chats` | Fetches all active chat threads for the current user. | Registered Users |
+| **GET** | `/messages/:listingId/:guestId` | Fetches message history between guest and owner. | Registered Users |
+| **POST** | `/listings/:id/reviews` | Adds a new review comment and rating. | Registered Users |
+| **DELETE** | `/listings/:id/reviews/:reviewId` | Deletes a specific review. | Review Author / Listing Owner |
 
 ---
 
 ## ⚙️ Installation & Setup Guide
 
-Follow these steps to run Wanderlust on your local machine:
-
 ### 📋 Prerequisites
-Make sure you have:
-*   [Node.js](https://nodejs.org/) (Version `>= 22.2.0`)
-*   [MongoDB Community Server](https://www.mongodb.com/try/download/community) installed and running locally.
-*   A [Cloudinary](https://cloudinary.com/) account (for storing uploaded images).
-*   A [Mapbox](https://www.mapbox.com/) account (for geocoding addresses and maps).
+*   [Node.js](https://nodejs.org/) (Version `>= 20.0.0`)
+*   [MongoDB Cloud Atlas](https://www.mongodb.com/cloud/atlas) or local MongoDB Community Server.
+*   [Cloudinary](https://cloudinary.com/) Account (for storing uploaded images).
+*   [Mapbox](https://www.mapbox.com/) Account (for maps).
 
 ---
 
 ### Step 1: Clone the Project
 ```bash
-git clone https://github.com/HarshitMangal/major_project.git
-cd major_project
+git clone https://github.com/HarshitMangal/Airbnb.git
+cd Airbnb
 ```
 
-### Step 2: Install Node Packages
-```bash
-npm install
-```
-
-### Step 3: Configure Environment Variables
-Create a file named `.env` in the root folder of the project:
+### Step 2: Configure Backend Environment Variables
+Create a file named `.env` inside the `server/` directory:
 ```env
-CLOUD_NAME=your_cloudinary_cloud_name
-CLOUD_API_KEY=your_cloudinary_api_key
-CLOUD_API_SECRET=your_cloudinary_api_secret
-MAP_TOKEN=your_mapbox_access_token
+CLOUD_NAME=your_cloudinary_name
+CLOUD_API_KEY=your_cloudinary_key
+CLOUD_API_SECRET=your_cloudinary_secret
+MAP_TOKEN=your_mapbox_token
 ATLAS_DB_URL=your_mongodb_atlas_connection_string
 SECRET=your_express_session_secret
+JWT_SECRET=your_jwt_secret
 ```
 
-### Step 4: Seed Sample Database Listings
-To populate your MongoDB database with preliminary data, run the initialize script:
+### Step 3: Run Database Seed Script
+To populate your MongoDB database with preliminary travel listing datasets, run the initialize script from the root directory:
 ```bash
-node init/index.js
+node server/init/index.js
 ```
 
-### Step 5: Start the Server
-Run the startup script:
+### Step 4: Run the Backend API
+Navigate to the server directory and start the Node Express API server:
 ```bash
-npm start
+cd server
+npm install
+node app.js
 ```
+The backend API server will run on `http://localhost:7560`.
 
-Open `http://localhost:7560` on your web browser to access the app!
+### Step 5: Start Frontend React Client
+In a new terminal window, navigate to the client directory and start the Vite development server:
+```bash
+cd client
+npm install
+npm run dev
+```
+The React development application will run on `http://localhost:5173`. Open it in your browser!
 
 ---
 
-## 📂 Directories Layout
+## 📂 Project Structure
 
 ```text
-MAJOR_PROJECT/
-├── init/                  # DB seed script & mock listings dataset
-│   ├── data.js            # Initial listings mock array
-│   └── index.js           # Seeding execution script
-├── models/                # Mongoose Database Models
-│   ├── listning.js        # Listings model
-│   ├── review.js          # Ratings & feedback model
-│   └── user.js            # User accounts authentication model
-├── publlic/               # Public-facing static resources (images, styling sheets, scripts)
-├── routes/                # Future modular routes folder
-├── utilis/                # Helper utility scripts
-│   ├── customerror.js     # Class extension representing custom error statuses
-│   └── wrapasync.js       # Express asynchronous middleware wrapper
-├── views/                 # MVC View Templates
-│   ├── layouts/           # EJS Page layout templates
-│   │   └── boilerplate.ejs # Main boilerplate wrapper template
-│   ├── listings/          # Templates for CRUD listings (index, show, edit, new)
-│   ├── users/             # Login & signup templates
-│   └── error.ejs          # Global error display EJS page
-├── app.js                 # App configuration & Server initiation file
-├── middleware.js          # Authentication and custom middlewares
-├── cloudconfig.js         # Cloudinary configuration settings
-├── schema.js              # Server-side validation schema constraints using Joi
-├── package.json           # Declared dependencies and NPM scripts
-└── .env                   # Configuration parameters (ignored by git commits)
+Airbnb/
+├── client/                 # Vite + React Frontend SPA
+│   ├── src/
+│   │   ├── components/     # UI Components (Navbar, ListingCard, CategoryFilters, etc.)
+│   │   ├── context/        # React Authentication State Context
+│   │   ├── pages/          # Pages (Explore, Details, Inbox, Wishlist, Profile, etc.)
+│   │   ├── index.css       # Standard styling sheets
+│   │   └── main.jsx        # App entry point
+│   ├── vite.config.js      # Vite proxy configurations
+│   └── package.json
+│
+├── server/                 # Node + Express Backend API
+│   ├── init/               # DB seed script & mock listings dataset
+│   │   ├── data.js         # Sample listing entries
+│   │   └── index.js        # Seed initialization script
+│   ├── models/             # Mongoose Database Models (Listing, Review, User, Message)
+│   ├── routes/             # REST Route handlers
+│   └── app.js              # Express app + Socket.io connection setup
 ```
-
----
-
-## 📄 License
-This application is open-source and released under the [ISC License](LICENSE).
