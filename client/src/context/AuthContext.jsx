@@ -3,7 +3,7 @@ import axios from 'axios';
 
 // Configure axios globally to send cookies with requests
 axios.defaults.withCredentials = true;
-// axios.defaults.baseURL = 'http://localhost:7560'; // using Vite dev proxy instead
+axios.defaults.baseURL = import.meta.env.VITE_API_URL || '';
 
 const AuthContext = createContext(null);
 

@@ -57,7 +57,7 @@ export default function Inbox() {
         fetchMessages();
 
         // Connect socket
-        socketRef.current = io();
+        socketRef.current = io(import.meta.env.VITE_API_URL || '');
 
         // Define room: listingId_guestId
         // The guest is the participant who is NOT the owner of the listing

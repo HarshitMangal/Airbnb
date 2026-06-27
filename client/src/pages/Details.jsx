@@ -93,7 +93,7 @@ export default function Details() {
         fetchChatHistory();
 
         // Connect client socket
-        socketRef.current = io();
+        socketRef.current = io(import.meta.env.VITE_API_URL || '');
 
         const room = `${listing._id}_${user._id}`;
         socketRef.current.emit("join_room", { room });
