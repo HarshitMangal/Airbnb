@@ -35,6 +35,8 @@ module.exports.signup = async (req, res, next) => {
         // Set cookie
         res.cookie("token", token, {
             httpOnly: true,
+            secure: true,
+            sameSite: "none",
             expires: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) // 7 days
         });
         
@@ -71,6 +73,8 @@ module.exports.login = async (req, res) => {
         // Set cookie
         res.cookie("token", token, {
             httpOnly: true,
+            secure: true,
+            sameSite: "none",
             expires: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) // 7 days
         });
         
