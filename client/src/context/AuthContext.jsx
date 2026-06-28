@@ -10,6 +10,12 @@ const AuthContext = createContext(null);
 export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [localeInfo, setLocaleInfo] = useState({
+        country: 'IN',
+        currency: 'INR',
+        symbol: '₹',
+        conversionRate: 1.0
+    });
 
     const checkUser = async () => {
         try {
@@ -28,6 +34,56 @@ export const AuthProvider = ({ children }) => {
 
     useEffect(() => {
         checkUser();
+        
+        const urlParams = new URLSearchParams(window.location.search);
+        const testCountry = urlParams.get('country');
+
+        if (testCountry) {
+            if (testCountry.toUpperCase() === 'IN') {
+                setLocaleInfo({
+                    country: 'IN',
+                    currency: 'INR',
+                    symbol: '₹',
+                    conversionRate: 1.0
+                });
+            } else {
+                setLocaleInfo({
+                    country: testCountry.toUpperCase(),
+                    currency: 'USD',
+                    symbol: '$',
+                    conversionRate: 1 / 85
+                });
+            }
+            return;
+        }
+
+        const detectLocation = async () => {
+            try {
+                const response = await fetch('https://ipapi.co/json/');
+                const data = await response.json();
+                if (data && data.country_code) {
+                    const country = data.country_code.toUpperCase();
+                    if (country === 'IN') {
+                        setLocaleInfo({
+                            country: 'IN',
+                            currency: 'INR',
+                            symbol: '₹',
+                            conversionRate: 1.0
+                        });
+                    } else {
+                        setLocaleInfo({
+                            country: country,
+                            currency: 'USD',
+                            symbol: '$',
+                            conversionRate: 1 / 85
+                        });
+                    }
+                }
+            } catch (error) {
+                console.error("Error detecting geolocation in Airbnb:", error);
+            }
+        };
+        detectLocation();
     }, []);
 
     const login = async (username, password) => {
@@ -82,8 +138,18 @@ export const AuthProvider = ({ children }) => {
         }
     };
 
+    const formatPrice = (price) => {
+        if (!price && price !== 0) return '';
+        const converted = price * localeInfo.conversionRate;
+        return new Intl.NumberFormat(localeInfo.country === 'IN' ? 'en-IN' : 'en-US', {
+            style: 'currency',
+            currency: localeInfo.currency,
+            maximumFractionDigits: localeInfo.country === 'IN' ? 0 : 2
+        }).format(converted);
+    };
+
     return (
-        <AuthContext.Provider value={{ user, loading, login, signup, logout, toggleWishlist, checkUser }}>
+        <AuthContext.Provider value={{ user, loading, login, signup, logout, toggleWishlist, checkUser, localeInfo, setLocaleInfo, formatPrice }}>
             {children}
         </AuthContext.Provider>
     );

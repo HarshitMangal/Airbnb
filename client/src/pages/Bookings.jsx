@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 export default function Bookings() {
+    const { formatPrice } = useAuth();
     const [bookings, setBookings] = useState([]);
     const [loading, setLoading] = useState(true);
 
@@ -76,7 +78,7 @@ export default function Bookings() {
                                                 </div>
                                                 <div className="mt-3 d-flex justify-content-between align-items-center">
                                                     <span className="fw-bold text-danger fs-5">
-                                                        &#8377; {booking.totalPrice?.toLocaleString("en-IN")}
+                                                        {formatPrice(booking.totalPrice)}
                                                     </span>
                                                     <Link to={`/listings/${listing._id}`} className="btn btn-sm btn-outline-dark rounded-3 px-3">
                                                         Details

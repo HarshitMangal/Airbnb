@@ -1,10 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 export default function ListingCard({ listing, displayTaxes }) {
     const { _id, title, price, image } = listing;
-
-    const basePrice = price ? price.toLocaleString('en-IN') : '0';
+    const { formatPrice } = useAuth();
 
     return (
         <Link to={`/listings/${_id}`} className="listing-link">
@@ -18,7 +18,7 @@ export default function ListingCard({ listing, displayTaxes }) {
                 <div className="card-body">
                     <p className="card-text">
                         <b>{title}</b><br />
-                        &#8377;{basePrice}/night
+                        {formatPrice(price)}/night
                         <span 
                             className="tax-info" 
                             style={{ display: displayTaxes ? 'inline' : 'none' }}

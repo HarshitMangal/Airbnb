@@ -22,7 +22,7 @@ const loadMapboxCSS = () => {
 export default function Details() {
     const { id } = useParams();
     const navigate = useNavigate();
-    const { user, toggleWishlist } = useAuth();
+    const { user, toggleWishlist, formatPrice } = useAuth();
     
     const [listing, setListing] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -383,7 +383,7 @@ export default function Details() {
                     <hr />
                     <p className="fs-5" style={{ whiteSpace: 'pre-line' }}>{listing.description}</p>
                     <p className="fs-4 fw-semibold text-danger">
-                        &#8377; {listing.price ? listing.price.toLocaleString("en-IN") : '0'} 
+                        {formatPrice(listing.price)} 
                         <span className="fs-6 text-muted"> / night</span>
                     </p>
                     <p className="text-secondary">

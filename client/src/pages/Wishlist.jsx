@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export default function Wishlist() {
-    const { toggleWishlist } = useAuth();
+    const { toggleWishlist, formatPrice } = useAuth();
     const [wishlist, setWishlist] = useState([]);
     const [loading, setLoading] = useState(true);
 
@@ -69,7 +69,7 @@ export default function Wishlist() {
                                         </p>
                                         <div className="d-flex justify-content-between align-items-center mt-3">
                                             <span className="fw-bold text-danger">
-                                                &#8377; {listing.price?.toLocaleString("en-IN")} / night
+                                                {formatPrice(listing.price)} / night
                                             </span>
                                             <button 
                                                 className="btn btn-link text-danger p-0 fs-5"
